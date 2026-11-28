@@ -5,12 +5,6 @@ set -e
 
 echo "vendor/partner_gms/vendorsetup.sh called"
 
-# F-Droid's APK signing certificate fingerprint, published at
-#   https://f-droid.org/docs/Release_Channels_and_Signing_Keys/
-# (owner: CN=Ciaran Gultnieks). Reproducible as the SHA-256 of the DER
-# certificate in the 'pubkey' attribute of https://f-droid.org/repo/index.xml
-FDROID_SIGNER=43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab
-
 # microG's APK signing certificate fingerprint. Reproducible as the SHA-256 of
 # the DER certificate in the 'pubkey' attribute of
 #   https://microg.org/fdroid/repo/index.xml
@@ -72,29 +66,6 @@ download_apk() {
     verify_apk_signer "$destination_apk" "$signer" "$component_name"
 }
 
-get-fdroid-components() {
-    local fdroid_repo="https://f-droid.org/repo/"
-    local name apk_to_download versioncode id
-
-    # F-Droid client app
-    name="FDroid"
-    versioncode=$(cat "$name"/.version_code)
-    id="org.fdroid.fdroid"
-    apk_to_download="$fdroid_repo"/"$id"_"$versioncode".apk
-
-    # echo "$name apk_to_download: $apk_to_download"
-    download_apk "$apk_to_download" "$name" "$FDROID_SIGNER"
-
-    # FDroid Privileged Extension
-    name="FDroidPrivilegedExtension"
-    versioncode=$(cat "$name"/.version_code)
-    id="org.fdroid.fdroid.privileged"
-    apk_to_download="$fdroid_repo"/"$id"_"$versioncode".apk
-
-    # echo "$name apk_to_download: $apk_to_download"
-    download_apk "$apk_to_download" "$name" "$FDROID_SIGNER"
-}
-
 get-microg-components() {
     local microg_repo_base="https://github.com/microg"
     local name apk_to_download versioncode id
@@ -127,7 +98,6 @@ get-microg-components() {
 
 # This script is called from the root dierctory, so we need to cd
 cd vendor/partner_gms
-get-fdroid-components
 get-microg-components
 # and back to the root directory
 cd ../..
